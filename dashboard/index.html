@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css">
     <link rel="stylesheet" href="/styles.css">
-    <script>try{if(localStorage.getItem("droidproxy.legacyDismissed")==="1"){document.documentElement.classList.add("legacy-dismissed");}if(localStorage.getItem("droidproxy.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
+    <script>try{if(localStorage.getItem("droidproxy.legacyDismissed")==="1"){document.documentElement.classList.add("legacy-dismissed");}if(localStorage.getItem("droidproxy.theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
   </head>
   <body>
     <div class="app">
@@ -27,7 +27,7 @@
             <code id="endpoint" class="endpoint-value">Loading endpoint…</code>
           </div>
           <div class="topbar-actions">
-            <button id="theme-toggle" type="button" class="btn btn-ghost" aria-pressed="false" aria-label="Switch to dark theme">Dark</button>
+            <button id="theme-toggle" type="button" class="btn btn-ghost" aria-pressed="true" aria-label="Switch to light theme">Light</button>
             <button id="copy-endpoint" type="button" class="btn btn-secondary">Copy endpoint</button>
             <button id="refresh" type="button" class="btn btn-primary">Refresh</button>
           </div>
@@ -97,7 +97,7 @@
             </div>
           </section>
 
-          <section id="quota" class="zone zone-quota">
+          <section id="quota" class="zone zone-quota is-collapsed">
             <div class="section-head">
               <div>
                 <p class="section-eyebrow">02 / Quota usage</p>
@@ -107,10 +107,13 @@
               <div class="section-head-actions">
                 <span id="quota-updated" class="status-chip muted">Not loaded</span>
                 <button id="refresh-quota" type="button" class="btn btn-ghost">Refresh quota</button>
+                <button id="toggle-quota" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="quota-body">Show</button>
               </div>
             </div>
-            <div id="quota-alerts" class="quota-alerts" hidden></div>
-            <div id="quota-board" class="quota-board empty">Load quota to see provider usage. Cards scroll horizontally.</div>
+            <div id="quota-body" hidden>
+              <div id="quota-alerts" class="quota-alerts" hidden></div>
+              <div id="quota-board" class="quota-board empty">Load quota to see provider usage. Cards scroll horizontally.</div>
+            </div>
           </section>
 
           <div class="zones">
@@ -144,37 +147,46 @@
                 <button id="copy-management-key" type="button" class="btn btn-secondary">Copy key</button>
               </div>
             </section>
-                        <section id="keys" class="zone zone-config">
+                        <section id="keys" class="zone zone-config is-collapsed">
               <div class="section-head">
                 <div>
                   <p class="section-eyebrow">05 / CommandCode keys</p>
                   <h2>CommandCode keys</h2>
                   <p class="section-lead">Round-robin API keys for experimental routing.</p>
                 </div>
-                <span id="configured-commandcode-key-count" class="status-chip muted">0</span>
-              </div>
-              <form id="commandcode-key-form" class="key-form">
-                <label class="field">
-                  <span class="field-label">API keys</span>
-                  <textarea id="commandcode-key-input" rows="5" spellcheck="false" placeholder="One key per line, or comma-separated"></textarea>
-                </label>
-                <div class="action-row">
-                  <button class="btn btn-primary" type="submit">Save keys</button>
-                  <button id="clear-commandcode-keys" type="button" class="btn btn-ghost">Clear</button>
+                <div class="section-head-actions">
+                  <span id="configured-commandcode-key-count" class="status-chip muted">0</span>
+                  <button id="toggle-commandcode-keys" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="commandcode-keys-body">Show</button>
                 </div>
-              </form>
-              <div id="commandcode-key-list" class="data-list empty">No configured keys.</div>
+              </div>
+              <div id="commandcode-keys-body" hidden>
+                <form id="commandcode-key-form" class="key-form">
+                  <label class="field">
+                    <span class="field-label">API keys</span>
+                    <textarea id="commandcode-key-input" rows="5" spellcheck="false" placeholder="One key per line, or comma-separated"></textarea>
+                  </label>
+                  <div class="action-row">
+                    <button class="btn btn-primary" type="submit">Save keys</button>
+                    <button id="clear-commandcode-keys" type="button" class="btn btn-ghost">Clear</button>
+                  </div>
+                </form>
+                <div id="commandcode-key-list" class="data-list empty">No configured keys.</div>
+              </div>
             </section>
 
-            <section id="openai-compatible" class="zone zone-config zone-wide">
+            <section id="openai-compatible" class="zone zone-config zone-wide is-collapsed">
               <div class="section-head">
                 <div>
                   <p class="section-eyebrow">06 / OpenAI-compatible providers</p>
                   <h2>OpenAI-compatible providers</h2>
                   <p class="section-lead">Writes local provider entries into the backend config. Restart the lab after saving.</p>
                 </div>
-                <span id="openai-compatible-count" class="status-chip muted">0</span>
+                <div class="section-head-actions">
+                  <span id="openai-compatible-count" class="status-chip muted">0</span>
+                  <button id="toggle-openai-compatible" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="openai-compatible-body">Show</button>
+                </div>
               </div>
+              <div id="openai-compatible-body" hidden>
               <form id="openai-compatible-form" class="key-form">
                 <label class="field">
                   <span class="field-label">Provider name</span>
@@ -200,45 +212,56 @@
                   <button id="clear-openai-compatible" type="button" class="btn btn-ghost">Clear</button>
                 </div>
               </form>
+              </div>
             </section>
 
-            <section id="factory" class="zone zone-config zone-wide">
+            <section id="factory" class="zone zone-config zone-wide is-collapsed">
               <div class="section-head">
                 <div>
                   <p class="section-eyebrow">07 / Factory custom models</p>
                   <h2>Factory custom models</h2>
                   <p class="section-lead">Writes DroidProxy aliases into Factory settings with a timestamped backup first.</p>
                 </div>
-                <span id="factory-status" class="status-chip muted">Checking</span>
+                <div class="section-head-actions">
+                  <span id="factory-status" class="status-chip muted">Checking</span>
+                  <button id="toggle-factory" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="factory-body">Show</button>
+                </div>
               </div>
-              <div class="action-row">
-                <button id="apply-factory-models" type="button" class="btn btn-primary">Apply models</button>
-                <button id="select-all-factory-models" type="button" class="btn btn-secondary">Select all</button>
-                <button id="clear-factory-models" type="button" class="btn btn-ghost">Clear</button>
+              <div id="factory-body" hidden>
+                <div class="action-row">
+                  <button id="apply-factory-models" type="button" class="btn btn-primary">Apply models</button>
+                  <button id="select-all-factory-models" type="button" class="btn btn-secondary">Select all</button>
+                  <button id="clear-factory-models" type="button" class="btn btn-ghost">Clear</button>
+                </div>
+                <label class="field">
+                  <span class="field-label">Search models</span>
+                  <input id="factory-model-search" type="search" placeholder="Claude, GPT, Gemini, Kimi…">
+                </label>
+                <dl class="kv-grid kv-compact">
+                  <div class="kv-row"><dt>Settings</dt><dd id="factory-settings-path">—</dd></div>
+                  <div class="kv-row"><dt>Expected</dt><dd id="factory-expected">—</dd></div>
+                </dl>
+                <div id="factory-model-selection" class="check-list"></div>
               </div>
-              <label class="field">
-                <span class="field-label">Search models</span>
-                <input id="factory-model-search" type="search" placeholder="Claude, GPT, Gemini, Kimi…">
-              </label>
-              <dl class="kv-grid kv-compact">
-                <div class="kv-row"><dt>Settings</dt><dd id="factory-settings-path">—</dd></div>
-                <div class="kv-row"><dt>Expected</dt><dd id="factory-expected">—</dd></div>
-              </dl>
-              <div id="factory-model-selection" class="check-list"></div>
             </section>
           </div>
 
           <div class="data-row">
-            <section class="zone zone-data">
+            <section id="accounts" class="zone zone-data is-collapsed">
               <div class="section-head">
                 <div>
                   <p class="section-eyebrow">08 / Accounts</p>
                   <h2>Accounts</h2>
                   <p class="section-lead">Authenticated provider sessions on disk.</p>
                 </div>
-                <span id="account-count" class="status-chip muted">0</span>
+                <div class="section-head-actions">
+                  <span id="account-count" class="status-chip muted">0</span>
+                  <button id="toggle-accounts" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="accounts-body">Show</button>
+                </div>
               </div>
-              <div id="accounts" class="data-list empty">No accounts found.</div>
+              <div id="accounts-body" hidden>
+                <div id="accounts-list" class="data-list empty">No accounts found.</div>
+              </div>
             </section>
 
             <section class="zone zone-data">
@@ -258,42 +281,52 @@
               </div>
             </section>
           </div>
-          <section class="zone zone-logs">
+          <section id="logs" class="zone zone-logs is-collapsed">
             <div class="section-head">
               <div>
                 <p class="section-eyebrow">09 / Runtime logs</p>
                 <h2>Runtime logs</h2>
                 <p class="section-lead">Recent proxy and backend output.</p>
               </div>
-              <span id="log-count" class="status-chip muted">0</span>
-            </div>
-            <div class="terminal">
-              <div class="terminal-bar">
-                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="terminal-title">droidproxy · live feed</span>
+              <div class="section-head-actions">
+                <span id="log-count" class="status-chip muted">0</span>
+                <button id="toggle-logs" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="logs-body">Show</button>
               </div>
-              <pre id="logs" class="log-terminal" tabindex="0">Waiting for logs…</pre>
+            </div>
+            <div id="logs-body" hidden>
+              <div class="terminal">
+                <div class="terminal-bar">
+                  <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="terminal-title">droidproxy · live feed</span>
+                </div>
+                <pre id="logs-output" class="log-terminal" tabindex="0">Waiting for logs…</pre>
+              </div>
             </div>
           </section>
 
-          <section id="config" class="zone zone-paths">
+          <section id="config" class="zone zone-paths is-collapsed">
             <div class="section-head">
               <div>
                 <p class="section-eyebrow">10 / Paths and flags</p>
                 <h2>Paths and flags</h2>
                 <p class="section-lead">Local files and runtime options for this lab instance.</p>
               </div>
-              <button id="open-config" type="button" class="btn btn-ghost">Open config</button>
+              <div class="section-head-actions">
+                <button id="open-config" type="button" class="btn btn-ghost">Open config</button>
+                <button id="toggle-config" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="config-body">Show</button>
+              </div>
             </div>
-            <dl class="path-grid">
-              <div class="path-item"><dt>Config</dt><dd id="config-path">—</dd></div>
-              <div class="path-item"><dt>Auth</dt><dd id="auth-dir">—</dd></div>
-              <div class="path-item"><dt>Factory</dt><dd id="factory-path">—</dd></div>
-              <div class="path-item"><dt>Debug</dt><dd id="debug-flag">—</dd></div>
-              <div class="path-item"><dt>CommandCode</dt><dd id="commandcode-keys">—</dd></div>
-              <div class="path-item"><dt>Fast mode</dt><dd id="fast-mode">—</dd></div>
-              <div class="path-item"><dt>Timeout</dt><dd id="timeout">—</dd></div>
-            </dl>
+            <div id="config-body" hidden>
+              <dl class="path-grid">
+                <div class="path-item"><dt>Config</dt><dd id="config-path">—</dd></div>
+                <div class="path-item"><dt>Auth</dt><dd id="auth-dir">—</dd></div>
+                <div class="path-item"><dt>Factory</dt><dd id="factory-path">—</dd></div>
+                <div class="path-item"><dt>Debug</dt><dd id="debug-flag">—</dd></div>
+                <div class="path-item"><dt>CommandCode</dt><dd id="commandcode-keys">—</dd></div>
+                <div class="path-item"><dt>Fast mode</dt><dd id="fast-mode">—</dd></div>
+                <div class="path-item"><dt>Timeout</dt><dd id="timeout">—</dd></div>
+              </dl>
+            </div>
           </section>
         </main>
       </div>
@@ -315,16 +348,27 @@
         var byId = {};
         links.forEach(function (l) { byId[l.getAttribute("href").slice(1)] = l; });
         var targets = links.map(function (l) { return document.getElementById(l.getAttribute("href").slice(1)); }).filter(Boolean);
+
+        function setActive(id) {
+          links.forEach(function (l) { l.classList.remove("is-active"); });
+          var link = byId[id];
+          if (link) link.classList.add("is-active");
+        }
+
+        links.forEach(function (l) {
+          l.addEventListener("click", function () {
+            setActive(l.getAttribute("href").slice(1));
+          });
+        });
+
         if ("IntersectionObserver" in window && targets.length) {
           var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (e) {
               if (e.isIntersecting) {
-                links.forEach(function (l) { l.classList.remove("is-active"); });
-                var link = byId[e.target.id];
-                if (link) link.classList.add("is-active");
+                setActive(e.target.id);
               }
             });
-          }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+          }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
           targets.forEach(function (t) { io.observe(t); });
         }
       })();

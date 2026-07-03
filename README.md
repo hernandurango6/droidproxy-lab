@@ -1,8 +1,21 @@
-# DroidProxy CommandCode Lab
+# DroidProxy
 
-CLI lab for DroidProxy with experimental CommandCode routing, OpenAI-compatible provider management, and a browser dashboard.
+OpenAI-compatible proxy for Claude, Codex, Kimi, Antigravity, Gemini, and xAI accounts, with a browser dashboard for managing OAuth logins, CommandCode API keys, OpenAI-compatible providers, and Factory custom models.
 
-The lab starts the bundled `cli-proxy-api.exe` backend, an OpenAI-compatible proxy on port `8417`, and a browser dashboard on port `8419`.
+The lab starts the bundled `cli-proxy-api` backend, an OpenAI-compatible proxy on port `8417`, and a browser dashboard on port `8419`.
+
+## Layout
+
+```text
+src/cli.js                       # legacy CLI entrypoint (start, login, accounts, config)
+dashboard/                       # static browser dashboard (HTML/CSS/JS, no build step)
+packages/core/                   # shared settings, login flow, and dashboard request handling
+packages/service/                # backend spawn + lifecycle (cli-proxy-api binary)
+packages/management-client/      # typed client for the CLIProxyAPI management API
+packages/quota-parser/           # quota usage parser (claude, codex, gemini, kimi, antigravity, xai)
+resources/bin/cli-proxy-api.exe  # vendored backend binary (Windows)
+resources/config.template.yaml   # backend config template
+```
 
 Generated settings and config are saved under `%USERPROFILE%\.cli-proxy-api\`:
 
@@ -42,14 +55,7 @@ http://127.0.0.1:8419
 
 The dashboard manages OAuth status, CommandCode keys, OpenAI-compatible providers, Factory custom models, quota status, logs, and generated config.
 
-To expose the dashboard on your LAN:
-
-```powershell
-$env:DROIDPROXY_DASHBOARD_HOST="0.0.0.0"
-npm start
-```
-
-Then open:
+The dashboard listens on `0.0.0.0` by default, so it is accessible from your LAN (including Tailscale IPs) right away. Open:
 
 ```text
 http://YOUR_PC_IP:8419
@@ -58,7 +64,14 @@ http://YOUR_PC_IP:8419
 If Windows reports the wrong LAN IP in logs or the dashboard, set the advertised host before starting:
 
 ```powershell
-$env:DROIDPROXY_PUBLIC_HOST="192.168.1.50"
+$env:DROIDPROXY_PUBLIC_HOST="192.168.1.50"   # or your Tailscale IP
+npm start
+```
+
+To force local-only mode for the dashboard:
+
+```powershell
+$env:DROIDPROXY_DASHBOARD_HOST="127.0.0.1"
 npm start
 ```
 

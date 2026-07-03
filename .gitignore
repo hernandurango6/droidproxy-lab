@@ -10,7 +10,6 @@ target/
 # Tauri / Electron (future)
 apps/desktop/src-tauri/target/
 apps/desktop/dist/
-apps/sidecar/dist/
 
 # Logs and debug
 *.log

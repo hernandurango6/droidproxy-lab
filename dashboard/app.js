@@ -22,6 +22,13 @@ const OPENAI_COMPATIBLE_PRESET = {
 const state = {
   endpoint: "",
   modelsExpanded: localStorage.getItem("droidproxy.modelsExpanded") === "true",
+  commandCodeKeysExpanded: localStorage.getItem("droidproxy.commandCodeKeysExpanded") === "true",
+  openAICompatibleExpanded: localStorage.getItem("droidproxy.openAICompatibleExpanded") === "true",
+  quotaExpanded: localStorage.getItem("droidproxy.quotaExpanded") === "true",
+  factoryExpanded: localStorage.getItem("droidproxy.factoryExpanded") === "true",
+  accountsExpanded: localStorage.getItem("droidproxy.accountsExpanded") === "true",
+  logsExpanded: localStorage.getItem("droidproxy.logsExpanded") === "true",
+  configExpanded: localStorage.getItem("droidproxy.configExpanded") === "true",
   factoryModels: [],
   factorySelectedIds: [],
   openAICompatibleProviders: [],
@@ -59,8 +66,22 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#clear-factory-models").addEventListener("click", () => updateFactorySelection("none"));
   $("#factory-model-search").addEventListener("input", renderFactorySelectionFromState);
   $("#toggle-models").addEventListener("click", toggleModels);
+  $("#toggle-commandcode-keys").addEventListener("click", toggleCommandCodeKeys);
+  $("#toggle-openai-compatible").addEventListener("click", toggleOpenAICompatible);
+  $("#toggle-quota").addEventListener("click", () => toggleSectionCollapse("quotaExpanded", "droidproxy.quotaExpanded", renderQuotaCollapsedState));
+  $("#toggle-factory").addEventListener("click", () => toggleSectionCollapse("factoryExpanded", "droidproxy.factoryExpanded", renderFactoryCollapsedState));
+  $("#toggle-accounts").addEventListener("click", () => toggleSectionCollapse("accountsExpanded", "droidproxy.accountsExpanded", renderAccountsCollapsedState));
+  $("#toggle-logs").addEventListener("click", () => toggleSectionCollapse("logsExpanded", "droidproxy.logsExpanded", renderLogsCollapsedState));
+  $("#toggle-config").addEventListener("click", () => toggleSectionCollapse("configExpanded", "droidproxy.configExpanded", renderConfigCollapsedState));
   $("#refresh-quota").addEventListener("click", () => loadQuota({ manual: true }));
   renderModelsCollapsedState();
+  renderCommandCodeKeysCollapsedState();
+  renderOpenAICompatibleCollapsedState();
+  renderQuotaCollapsedState();
+  renderFactoryCollapsedState();
+  renderAccountsCollapsedState();
+  renderLogsCollapsedState();
+  renderConfigCollapsedState();
   refreshAll();
   loadQuota();
   setInterval(refreshAll, 5000);
@@ -73,9 +94,9 @@ function initTheme() {
 
   const applyTheme = (dark) => {
     if (dark) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
       document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
     }
     button.textContent = dark ? "Light" : "Dark";
     button.setAttribute("aria-pressed", dark ? "true" : "false");
@@ -87,16 +108,16 @@ function initTheme() {
     }
   };
 
-  let dark = false;
+  let dark = true;
   try {
-    dark = localStorage.getItem("droidproxy.theme") === "dark";
+    dark = localStorage.getItem("droidproxy.theme") !== "light";
   } catch (error) {
     /* ignore storage errors */
   }
 
   applyTheme(dark);
   button.addEventListener("click", () => {
-    applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+    applyTheme(document.documentElement.getAttribute("data-theme") === "light");
   });
 }
 
@@ -354,7 +375,7 @@ async function loadAccounts() {
   const data = await getJSON("/api/accounts");
   const accounts = data.accounts || [];
   $("#account-count").textContent = String(accounts.length);
-  const container = $("#accounts");
+  const container = $("#accounts-list");
   container.className = accounts.length ? "data-list" : "data-list empty";
   container.innerHTML = accounts.length ? "" : "No accounts found.";
 
@@ -400,6 +421,104 @@ function renderModelsCollapsedState() {
   body.hidden = !state.modelsExpanded;
   button.textContent = state.modelsExpanded ? "Hide" : "Show";
   button.setAttribute("aria-expanded", String(state.modelsExpanded));
+}
+
+function toggleCommandCodeKeys() {
+  state.commandCodeKeysExpanded = !state.commandCodeKeysExpanded;
+  localStorage.setItem("droidproxy.commandCodeKeysExpanded", String(state.commandCodeKeysExpanded));
+  renderCommandCodeKeysCollapsedState();
+}
+
+function renderCommandCodeKeysCollapsedState() {
+  const section = $("#keys");
+  const body = $("#commandcode-keys-body");
+  const button = $("#toggle-commandcode-keys");
+  body.hidden = !state.commandCodeKeysExpanded;
+  section.classList.toggle("is-collapsed", !state.commandCodeKeysExpanded);
+  button.textContent = state.commandCodeKeysExpanded ? "Hide" : "Show";
+  button.setAttribute("aria-expanded", String(state.commandCodeKeysExpanded));
+}
+
+function toggleOpenAICompatible() {
+  state.openAICompatibleExpanded = !state.openAICompatibleExpanded;
+  localStorage.setItem("droidproxy.openAICompatibleExpanded", String(state.openAICompatibleExpanded));
+  renderOpenAICompatibleCollapsedState();
+}
+
+function renderOpenAICompatibleCollapsedState() {
+  const section = $("#openai-compatible");
+  const body = $("#openai-compatible-body");
+  const button = $("#toggle-openai-compatible");
+  body.hidden = !state.openAICompatibleExpanded;
+  section.classList.toggle("is-collapsed", !state.openAICompatibleExpanded);
+  button.textContent = state.openAICompatibleExpanded ? "Hide" : "Show";
+  button.setAttribute("aria-expanded", String(state.openAICompatibleExpanded));
+}
+
+function toggleSectionCollapse(stateKey, storageKey, render) {
+  state[stateKey] = !state[stateKey];
+  try {
+    localStorage.setItem(storageKey, String(state[stateKey]));
+  } catch (error) {
+    /* ignore storage errors */
+  }
+  render();
+}
+
+function renderSectionCollapsedState({ sectionSelector, bodySelector, toggleSelector, expanded }) {
+  const section = sectionSelector ? $(sectionSelector) : null;
+  const body = $(bodySelector);
+  const button = $(toggleSelector);
+  if (!body || !button) return;
+  body.hidden = !expanded;
+  if (section) section.classList.toggle("is-collapsed", !expanded);
+  button.textContent = expanded ? "Hide" : "Show";
+  button.setAttribute("aria-expanded", String(expanded));
+}
+
+function renderQuotaCollapsedState() {
+  renderSectionCollapsedState({
+    sectionSelector: "#quota",
+    bodySelector: "#quota-body",
+    toggleSelector: "#toggle-quota",
+    expanded: state.quotaExpanded
+  });
+}
+
+function renderFactoryCollapsedState() {
+  renderSectionCollapsedState({
+    sectionSelector: "#factory",
+    bodySelector: "#factory-body",
+    toggleSelector: "#toggle-factory",
+    expanded: state.factoryExpanded
+  });
+}
+
+function renderAccountsCollapsedState() {
+  renderSectionCollapsedState({
+    sectionSelector: "#accounts",
+    bodySelector: "#accounts-body",
+    toggleSelector: "#toggle-accounts",
+    expanded: state.accountsExpanded
+  });
+}
+
+function renderLogsCollapsedState() {
+  renderSectionCollapsedState({
+    sectionSelector: "#logs",
+    bodySelector: "#logs-body",
+    toggleSelector: "#toggle-logs",
+    expanded: state.logsExpanded
+  });
+}
+
+function renderConfigCollapsedState() {
+  renderSectionCollapsedState({
+    sectionSelector: "#config",
+    bodySelector: "#config-body",
+    toggleSelector: "#toggle-config",
+    expanded: state.configExpanded
+  });
 }
 
 async function loadQuota({ manual = false } = {}) {
@@ -816,7 +935,7 @@ function renderQuotaWindow(window, thresholds, provider) {
       <span class="quota-window-label">${escapeHTML(window.label)}</span>
       <div class="quota-window-meta">
         <span class="quota-window-value">${formatPercentLabel(displayPercent)}</span>
-        <span class="quota-window-reset">${escapeHTML(window.resetLabel || "—")}</span>
+        <span class="quota-window-reset">${escapeHTML(formatQuotaResetLabel(window.resetLabel))}</span>
       </div>
     </div>
     <div class="quota-bar" aria-hidden="true"><div class="quota-bar-fill ${barClass}" style="width:${barWidth(displayPercent)}%"></div></div>
@@ -842,6 +961,13 @@ function formatPlanLabel(planType) {
   if (normalized === "team") return "Team";
   if (normalized === "free") return "Free";
   return String(planType || "");
+}
+
+function formatQuotaResetLabel(value) {
+  if (!value || value === "-" || value === "—") return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString([], { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
 }
 
 function formatSubscriptionDate(value) {
@@ -905,7 +1031,7 @@ async function loadLogs() {
   const data = await getJSON("/api/logs");
   const logs = data.logs || [];
   $("#log-count").textContent = String(logs.length);
-  $("#logs").textContent = logs.length ? logs.join("\n") : "No log lines yet.";
+  $("#logs-output").textContent = logs.length ? logs.join("\n") : "No log lines yet.";
 }
 
 async function copyEndpoint() {

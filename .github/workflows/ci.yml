@@ -44,15 +44,5 @@ jobs:
       - name: Syntax check legacy CLI and dashboard
         run: pnpm check
 
-      - name: Build sidecar executable (smoke)
-        run: pnpm sidecar:build
-
       - name: Verify cli-proxy-api VERSION pin
         run: pnpm verify:backend-pin
-
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Test desktop shell (Rust)
-        working-directory: apps/desktop/src-tauri
-        run: cargo test
